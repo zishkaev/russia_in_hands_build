@@ -5,35 +5,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Урал Батыр</title>
   <link rel="stylesheet" href="style.css">
+  <script src="tasks.js" defer></script>
   <script src="game.js" defer></script>
 </head>
 <body>
   <main class="screen">
-    <div class="stage">
+    <div class="stage" id="stage">
       <section id="opening" class="overlay">
         <h1>Урал Батыр</h1>
         <button id="start" class="action">Начать</button>
+        <p class="credits">Проект для конкурса «Россия в ладошках»</p>
       </section>
 
       <section id="cinema" hidden aria-label="Вступление">
         <video id="film" playsinline muted preload="metadata"></video>
         <button id="play" class="action play" hidden>Смотреть</button>
-        <button id="skip" class="action skip">К заданию</button>
+        <button id="continue" class="action next" hidden></button>
         <p id="video-message" class="video-message" role="status"></p>
       </section>
 
       <section id="task" hidden aria-label="Первое задание">
-        <p class="instruction">Найди предметы по силуэтам</p>
+        <p id="instruction" class="instruction"></p>
         <div id="objects"></div>
         <div id="shadows" aria-label="Силуэты предметов"></div>
+        <div id="puzzle" hidden aria-label="Собери Акбузата"></div>
+        <div id="battle" hidden aria-label="Стрельба из лука">
+          <img id="archer" src="media/archer.png" alt="">
+          <div id="archer-aim" hidden>
+            <img id="archer-legs" src="media/archer-legs.png" alt="">
+            <div id="archer-upper">
+              <img src="media/archer-aim.png" alt="">
+              <span id="archer-waist"></span>
+              <span id="bow-tip"></span>
+            </div>
+          </div>
+          <img id="dragon-body" src="media/dragon-body.png" alt="">
+          <div id="dragon-head">
+            <img src="media/dragon-head.png" alt="">
+            <span id="dragon-target" aria-hidden="true"></span>
+          </div>
+          <svg id="aim" viewBox="0 0 1600 900" aria-hidden="true" hidden>
+            <line></line>
+          </svg>
+        </div>
         <output id="progress" aria-live="polite"></output>
+        <div id="briefing" class="overlay" hidden>
+          <button id="play-briefing" class="action" hidden>Послушать задание</button>
+          <p id="briefing-message" role="status"></p>
+        </div>
       </section>
 
       <section id="ending" class="overlay" hidden>
-        <h2>Все предметы найдены!</h2>
-        <button id="replay" class="action">Сыграть ещё раз</button>
+        <h2 id="result"></h2>
+        <button id="next-task" class="action">В путь</button>
       </section>
       <audio id="voice" preload="auto"></audio>
+      <audio id="music" src="media/music.mp3" loop preload="none"></audio>
     </div>
   </main>
 </body>

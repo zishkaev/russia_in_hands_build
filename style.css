@@ -37,7 +37,13 @@ button:focus-visible { outline: 3px solid #ffe0a0; outline-offset: 3px; }
 
 @media (orientation: portrait) and (any-pointer: coarse), (orientation: portrait) and (max-width: 600px) {
   .stage {
+    width: var(--available-width);
+    height: var(--available-height);
+  }
+
+  .stage.started {
     width: min(var(--available-height), calc(var(--available-width) * 16 / 9));
+    height: auto;
     transform: rotate(90deg);
   }
 }
@@ -55,22 +61,34 @@ button:focus-visible { outline: 3px solid #ffe0a0; outline-offset: 3px; }
   background: linear-gradient(transparent, #151c11c9);
 }
 
-#ending { background: #182015e3; z-index: 2; }
+#opening {
+  background: linear-gradient(#14171224, #141712a8), url("media/cover.jpg") center / cover;
+}
+
+.credits { margin: 0; font-size: clamp(0.8rem, 2cqw, 1.2rem); }
+#ending, #briefing { background: #182015e3; z-index: 2; }
 h1, h2 { margin: 0; font-family: Georgia, serif; font-size: clamp(1.5rem, 7cqw, 5rem); }
 
 .action {
   min-height: 44px;
-  padding: 0.55em 1.25em;
-  border: 1px solid #f6cc83;
-  border-radius: 0.6em;
-  background: #f3cd87;
+  min-width: 9em;
+  padding: 0.85em 1.6em;
+  border: 0;
+  background: url("media/button.png") center / 100% 100% no-repeat;
   color: #292015;
   font-weight: 700;
   font-size: clamp(0.85rem, 2.4cqw, 1.4rem);
 }
 
-.skip, .play, .video-message { position: absolute; }
-.skip { bottom: 4%; right: 3%; }
+.next, .play, .video-message { position: absolute; }
+.next { bottom: 4%; right: 3%; }
+.next-centered {
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  min-width: 10em;
+  min-height: 48px;
+  font-size: clamp(1rem, 3cqw, 1.75rem);
+}
 .play { top: 50%; left: 50%; transform: translate(-50%, -50%); }
 .video-message { margin: 0; max-width: 65%; left: 3%; bottom: 5%; }
 
@@ -115,12 +133,96 @@ h1, h2 { margin: 0; font-family: Georgia, serif; font-size: clamp(1.5rem, 7cqw, 
   inset: auto 0 0;
   height: 20%;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  padding: 0.5% 7%;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0 7%;
   border-top: 1px solid #e4c28a;
   background: #d7b97be8;
 }
 
-.shadow { min-width: 0; min-height: 0; }
-.shadow img { width: 85%; height: 90%; filter: brightness(0); }
+.shadow { position: relative; min-width: 0; min-height: 0; }
+.shadow img {
+  position: absolute;
+  top: 6%;
+  left: 12%;
+  width: 76%;
+  height: 80%;
+  filter: brightness(0);
+}
 .shadow:disabled img { filter: none; }
+
+#task[data-game="puzzle"] { background: url("media/pegasus-field.png") center / cover; }
+#task[data-game="battle"] { background: url("media/dragon-field.png") center / cover; }
+#task.listening > :not(#briefing) { visibility: hidden; }
+#puzzle, #battle, #aim, #briefing { position: absolute; inset: 0; }
+#battle, .piece { touch-action: none; user-select: none; }
+
+.piece, .slot {
+  position: absolute;
+  width: 16.7%;
+  height: 21%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+}
+
+.piece img, .slot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.slot:disabled { cursor: default; pointer-events: none; }
+.slot:not(.filled) img { filter: brightness(0); opacity: 0.68; }
+.piece { cursor: grab; }
+.piece[aria-pressed="true"] { outline: 2px solid #ffe0a0; }
+.piece.dragging { cursor: grabbing; z-index: 1; }
+
+#battle { cursor: crosshair; }
+#battle img { position: absolute; pointer-events: none; }
+#archer { width: 14%; height: 42%; object-fit: contain; left: 6%; bottom: 13%; }
+#archer-aim { position: absolute; inset: 0; pointer-events: none; }
+#archer-legs { width: 13.5%; left: 7.75%; bottom: 13%; }
+#archer-upper {
+  --waist-x: 23%;
+  --waist-y: 88%;
+  position: absolute;
+  width: 16%;
+  aspect-ratio: 325 / 271;
+  left: 11.3%;
+  top: 43.4%;
+  transform-origin: var(--waist-x) var(--waist-y);
+  transform: rotate(var(--archer-angle, 0rad));
+}
+#archer-upper img { inset: 0; width: 100%; height: 100%; }
+#archer-waist { position: absolute; left: var(--waist-x); top: var(--waist-y); }
+#bow-tip { position: absolute; left: 98%; top: 48%; }
+#dragon-body { width: 40%; left: 57%; bottom: 13%; }
+#dragon-head {
+  position: absolute;
+  width: 12.5%;
+  aspect-ratio: 172 / 260;
+  left: 55.6%;
+  top: 36%;
+  transform-origin: 68% 93%;
+  animation: dragon-bob 1.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+#dragon-head img { inset: 0; width: 100%; height: 100%; }
+#dragon-target { position: absolute; left: 32%; top: 25%; }
+
+@keyframes dragon-bob {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dragon-head { animation: none; }
+}
+
+#aim { width: 100%; height: 100%; pointer-events: none; }
+#aim line { stroke: #fff2c9; stroke-width: 3; stroke-dasharray: 10 8; }
+.arrow { width: 10%; transform-origin: center; }
